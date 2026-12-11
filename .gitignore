@@ -1,6 +1,13 @@
 node_modules/
+/.venv/
 .env
 .env.*
 !.env.example
 dist/
 build/
+/data/
+__pycache__/
+
+# personal download links (contain account details)
+/06569a69d0794f4e862d41055160872a.txt
+*.lgb.txt

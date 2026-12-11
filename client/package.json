@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "train:ventilation": "python scripts/train_ventilation.py",
     "build": "vite build",
     "preview": "vite preview"
   },

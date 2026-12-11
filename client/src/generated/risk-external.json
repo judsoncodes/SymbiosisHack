@@ -1,0 +1,12 @@
+{
+  "dataset": "RAMIC-I v3 (ICU, CC BY 4.0)",
+  "outcome": "SpO2 < 90% onset within 60 min (no EtCO2 in this dataset)",
+  "patients": 155,
+  "decisionPoints": 95771,
+  "positive": 2733,
+  "rocAuc": 0.5924367235049008,
+  "averagePrecision": 0.04427299637801823,
+  "prevalence": 0.02853682221131658,
+  "sensitivityAtRed": 0.9926820343944384,
+  "specificityAtRed": 0.018938498248027735
+}

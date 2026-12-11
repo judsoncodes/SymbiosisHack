@@ -1,0 +1,274 @@
+{
+  "$defs": {
+    "Signal": {
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Value"
+        },
+        "unit": {
+          "maxLength": 24,
+          "minLength": 1,
+          "title": "Unit",
+          "type": "string"
+        },
+        "quality": {
+          "enum": [
+            "valid",
+            "suspect",
+            "invalid",
+            "missing"
+          ],
+          "title": "Quality",
+          "type": "string"
+        }
+      },
+      "required": [
+        "value",
+        "unit",
+        "quality"
+      ],
+      "title": "Signal",
+      "type": "object",
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "quality": {
+                "const": "missing"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "quality": {
+                "enum": [
+                  "valid",
+                  "suspect"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "number"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "patient_id": {
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$",
+      "title": "Patient Id",
+      "type": "string"
+    },
+    "session_id": {
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$",
+      "title": "Session Id",
+      "type": "string"
+    },
+    "timestamp": {
+      "description": "Timestamp with an explicit UTC offset, normalized to UTC",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?(?:Z|[+-]\\d{2}:\\d{2})$",
+      "title": "Timestamp",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "esp32-observation.v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "source": {
+      "const": "esp32",
+      "title": "Source",
+      "type": "string"
+    },
+    "device_id": {
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$",
+      "title": "Device Id",
+      "type": "string"
+    },
+    "signals": {
+      "additionalProperties": false,
+      "maxProperties": 7,
+      "minProperties": 1,
+      "title": "Signals",
+      "type": "object",
+      "properties": {
+        "spo2": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Signal"
+            },
+            {
+              "properties": {
+                "unit": {
+                  "const": "%"
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "quality": {
+                    "enum": [
+                      "valid",
+                      "suspect"
+                    ]
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "value": {
+                    "minimum": 0,
+                    "maximum": 100
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "pulse_rate": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Signal"
+            },
+            {
+              "properties": {
+                "unit": {
+                  "const": "bpm"
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "quality": {
+                    "enum": [
+                      "valid",
+                      "suspect"
+                    ]
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "value": {
+                    "minimum": 0
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "chest_accel_x": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Signal"
+            },
+            {
+              "properties": {
+                "unit": {
+                  "const": "g"
+                }
+              }
+            }
+          ]
+        },
+        "chest_accel_y": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Signal"
+            },
+            {
+              "properties": {
+                "unit": {
+                  "const": "g"
+                }
+              }
+            }
+          ]
+        },
+        "chest_accel_z": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Signal"
+            },
+            {
+              "properties": {
+                "unit": {
+                  "const": "g"
+                }
+              }
+            }
+          ]
+        },
+        "airway_flow": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Signal"
+            },
+            {
+              "properties": {
+                "unit": {
+                  "const": "L/min"
+                }
+              }
+            }
+          ]
+        },
+        "airway_pressure": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Signal"
+            },
+            {
+              "properties": {
+                "unit": {
+                  "const": "cmH2O"
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "required": [
+    "patient_id",
+    "session_id",
+    "timestamp",
+    "schema_version",
+    "source",
+    "device_id",
+    "signals"
+  ],
+  "title": "SensorObservation",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:vyra:esp32-observation:v1"
+}

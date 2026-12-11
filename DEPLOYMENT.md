@@ -34,6 +34,6 @@ Create two Node web services from the same GitHub repository.
 
 Use Render's supplied `PORT`. For multiple frontend origins, set `CORS_ORIGINS` to a comma-separated list of scheme and hostname pairs, including a port if applicable. Omit paths and trailing slashes. Use a stable Vercel branch URL for staging. To use a different preview URL, add its exact origin to the staging service.
 
-After configuring both services, open each frontend and confirm that it shows the corresponding API environment.
+After configuring both services, open each frontend and verify the intended routes. The historical Model B jury demo requires the local three-service setup in the demo guide. Use the Render service's `/health` endpoint to verify the API environment. Bench telemetry is enabled through the local setup in [README.md](README.md).
 
 [Vercel environment variables](https://vercel.com/docs/environment-variables) · [Render monorepo support](https://render.com/docs/monorepo-support)
