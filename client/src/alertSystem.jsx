@@ -206,7 +206,7 @@ export function AlertBanner({ title, detail, engine }) {
             </button>
           )}
           <button type="button" className="pill-btn" onClick={testBuzz} title="Play a test buzzer chime">
-            🔔 Test buzzer
+            Test buzzer
           </button>
           <button
             type="button"
@@ -214,7 +214,7 @@ export function AlertBanner({ title, detail, engine }) {
             onClick={() => setMuted(!muted)}
             aria-pressed={muted}
           >
-            {muted ? '🔇 Muted' : '🔊 Sound ON'}
+            {muted ? 'Sound off' : 'Sound on'}
           </button>
         </div>
       </div>
@@ -237,13 +237,13 @@ export function AlertBanner({ title, detail, engine }) {
       <div className="alert-toolbar-actions">
         {!isSilenced ? (
           <button type="button" className="pill-btn pill-btn-ack" onClick={acknowledge}>
-            ✓ Acknowledge &amp; silence
+            Acknowledge &amp; silence
           </button>
         ) : (
           <span className="pill-tag-silenced">Acknowledged by {operatorName || 'viewer'}</span>
         )}
         <button type="button" className="pill-btn" onClick={testBuzz} title="Replay alert sound">
-          🔔 Buzz
+          Test alarm
         </button>
         <button
           type="button"
@@ -251,7 +251,7 @@ export function AlertBanner({ title, detail, engine }) {
           onClick={() => setMuted(!muted)}
           aria-pressed={muted}
         >
-          {muted ? '🔇 Muted' : '🔊 Sound ON'}
+          {muted ? 'Sound off' : 'Sound on'}
         </button>
       </div>
     </div>

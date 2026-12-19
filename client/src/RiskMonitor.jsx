@@ -1,6 +1,9 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import TrendChart from './TrendChart';
-import { SIGNALS, assess } from './riskFeatures';
+import LungsViz from './LungsViz';
+import { HeroPipes } from './VentPipes';
+import { SIGNALS } from './riskFeatures';
+import { fixed, percent, openingPosition, formatClock, scoreReplay } from './riskData';
 import { AlertBanner, useAlertEngine } from './alertSystem';
 import { ROOMS, useOperator } from './operatorStore';
 import model from './generated/risk-model.json';
@@ -25,31 +28,62 @@ const readings = [
   ['rsbi', 'RSBI', 0, 150, 'Target < 105'],
   ['pip', 'Peak pressure', 5, 40, 'Target 10–25 cmH₂O'],
 ];
-const openingPosition = (replay) => Math.min(30, replay.rows.length - 1);
-const percent = (value) => (value == null ? '—' : `${Math.round(value * 100)}%`);
-const fixed = (value, digits = 0) => (Number.isFinite(value) ? value.toFixed(digits) : '—');
 
-function formatClock(totalSeconds) {
-  const s = Math.max(0, Math.floor(totalSeconds));
-  const hrs = Math.floor(s / 3600);
-  const mins = Math.floor((s % 3600) / 60);
-  const secs = s % 60;
-  return `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+/** Smoothly tweens a number toward its latest value. */
+function CountUp({ value, digits = 0, duration = 700 }) {
+  const [shown, setShown] = useState(value);
+  const from = useRef(value);
+  useEffect(() => {
+    if (!Number.isFinite(value)) { setShown(value); from.current = value; return undefined; }
+    const start = Number.isFinite(from.current) ? from.current : 0;
+    const t0 = performance.now();
+    let frame;
+    const tick = (now) => {
+      const k = Math.min(1, (now - t0) / duration);
+      const eased = 1 - (1 - k) ** 3;
+      const next = start + (value - start) * eased;
+      from.current = next;
+      setShown(next);
+      if (k < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [value, duration]);
+  return fixed(shown, digits);
+}
+
+function Hero({ metrics, beds, level }) {
+  return (
+    <section className="hero" aria-labelledby="hero-title">
+      <div className="hero-copy">
+        <p className="hero-eyebrow"><span aria-hidden="true" />Ventilator Yield &amp; Risk Alert-System</p>
+        <h1 id="hero-title">Early warning for<br />ventilatory failure</h1>
+        <p className="hero-lede">
+          VYRA follows SpO₂, EtCO₂, tidal volume, breathing rate and airway pressure for every bed, scores deterioration
+          minute by minute, and raises an alarm before the event in recorded cases.
+        </p>
+        <div className="hero-actions">
+          <a className="btn btn-primary" href="#lung-view" onClick={(e) => { e.preventDefault(); document.getElementById('lung-view')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }}>View 3D lung model</a>
+          <a className="btn btn-ghost" href="/#monitor">Open bedside monitor</a>
+        </div>
+        <dl className="hero-facts">
+          <div><dt>Beds monitored</dt><dd>{beds}</dd></div>
+          <div><dt>Median lead time</dt><dd>{fixed(metrics.medianLeadMinutes)} min</dd></div>
+          <div><dt>Held-out ROC AUC</dt><dd>{fixed(metrics.rocAuc, 3)}</dd></div>
+        </dl>
+      </div>
+      <div className={`hero-art hero-${level}`} aria-hidden="true">
+        <HeroPipes />
+        <img src="/vyra-mark.png" alt="" />
+      </div>
+      <p className="hero-note">Retrospective research prototype. Not a medical device.</p>
+    </section>
+  );
 }
 
 function formatLiveWallClock(baseMs, elapsedSec) {
   const d = new Date(baseMs + elapsedSec * 1000);
   return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
-}
-
-/** Score every minute of a recorded case exactly as the live pipeline would. */
-function scoreReplay(replay) {
-  const minutes = new Map(replay.rows.map((row) => [row.minute, row]));
-  return replay.rows.map((row) => {
-    const result = assess(model, minutes, row.minute);
-    const ratio = row.rr / (row.vt / 1000);
-    return { ...row, ...result, rsbi: Number.isFinite(ratio) ? ratio : null };
-  });
 }
 
 function useLiveRisk(enabled) {
@@ -85,7 +119,7 @@ function ScoreCard({ score, level, factors, rule, redThreshold }) {
         <h2>Risk score</h2>
         <span className="risk-level"><span className="risk-light" aria-hidden="true" />{levelText[level]}</span>
       </div>
-      <p className="risk-number">{fixed(score, 1)}<span>/ 100</span></p>
+      <p className="risk-number"><CountUp value={score} digits={1} /><span>/ 100</span></p>
       {score != null && (
         <div className="risk-meter-wrap" aria-hidden="true">
           <div className="risk-meter-track">
@@ -201,13 +235,34 @@ export default function RiskMonitor() {
     ? `HIGH RISK ALERT · ${activeRoom.id} · ${fixed(view.score, 1)} / 100`
     : `WATCH CLOSELY · ${activeRoom.id} · ${fixed(view.score, 1)} / 100`;
 
+  const factorTone = (label, signal) => {
+    const hit = view.factors?.some((f) => f.toLowerCase().includes(label.toLowerCase()) || f.toLowerCase().includes(signal));
+    return hit ? (view.level === 'red' ? 'crit' : view.level === 'amber' ? 'warn' : '') : '';
+  };
+  const chipValue = (signal, digits = 0) => fixed(view.values?.[signal], digits);
+  const chips = [
+    { slot: 'insp', label: 'Tidal volume', value: chipValue('vt'), unit: 'mL', tone: factorTone('Tidal volume', 'vt') },
+    { slot: 'exp', label: 'RSBI', value: chipValue('rsbi'), unit: 'min⁻¹/L', tone: factorTone('RSBI', 'rsbi') },
+    { slot: 'airway', label: 'Peak pressure', value: chipValue('pip'), unit: 'cmH₂O', tone: factorTone('Peak pressure', 'pip') },
+    { slot: 'lungL', label: 'SpO₂', value: chipValue('spo2'), unit: '%', tone: factorTone('SpO₂', 'spo2') },
+    { slot: 'lungR', label: 'EtCO₂', value: chipValue('etco2'), unit: 'mmHg', tone: factorTone('EtCO₂', 'etco2') },
+    { slot: 'extra', label: 'Risk score', value: fixed(view.score, 1), unit: '/100', tone: view.level === 'red' ? 'crit' : view.level === 'amber' ? 'warn' : '' },
+  ];
+  const heroStats = [
+    { label: 'ROC AUC', value: fixed(metrics.rocAuc, 3), note: `Rule score ${fixed(rule.rocAuc, 3)}` },
+    { label: 'Events flagged early', value: percent(metrics.eventSensitivity), note: `${metrics.eventsWarned} of ${metrics.events} events` },
+    { label: 'Median lead time', value: `${fixed(metrics.medianLeadMinutes)} min`, note: 'Before the recorded event' },
+    { label: 'Held-out cases', value: model.split.test.cases.toLocaleString(), note: `${model.split.test.positiveWindows.toLocaleString()} positive minutes` },
+  ];
+
   return (
     <main className="workspace risk-workspace" id="risk">
+      <Hero metrics={metrics} beds={ROOMS.length} level={view.level} />
       <div className="page-heading">
         <div>
           <p className={`source-label ${live && liveData?.device_id ? 'source-connected' : ''}`}><span className="status-dot" />
             {live ? (error || (liveData?.device_id ? `Live · ${liveData.device_id}` : 'Waiting for ESP32')) : `${activeRoom.label} · VitalDB Recording`}</p>
-          <h1>Ventilatory failure risk</h1>
+          <h2>Ventilatory failure risk</h2>
           <p>Respiratory trends and experimental risk scoring.</p>
         </div>
         <div className="segment source-switch" aria-label="Data source">
@@ -249,12 +304,23 @@ export default function RiskMonitor() {
         engine={alertEngine}
       />
 
+      <LungsViz
+        id="lung-view"
+        level={view.level}
+        rate={view.values?.rr}
+        chips={chips}
+        stats={heroStats}
+        badge={live ? 'Live respiratory model' : `Respiratory model · ${activeRoom.id}`}
+        title="Lung status · 3D model"
+        subtitle="Lung motion follows the breathing rate; tissue tint follows the current alert level. Drag to rotate, scroll to zoom."
+      />
+
       <div className="risk-top">
         <ScoreCard score={view.score} level={view.level} factors={view.factors} rule={view.rule} redThreshold={model.thresholds.red} />
         <section className="panel measurements" aria-labelledby="measurements-heading">
           <div className="measurements-heading">
             <h2 id="measurements-heading">Measurements</h2>
-            <span>{live ? 'Latest minute median' : `🕒 ${formatLiveWallClock(clockBaseMs, elapsedSec)} · ${formatClock(elapsedSec)}`}</span>
+            <span>{live ? 'Latest minute median' : `${formatLiveWallClock(clockBaseMs, elapsedSec)} · ${formatClock(elapsedSec)}`}</span>
           </div>
           <dl className="risk-signals">
             {readings.map(([signal, label, minRange, maxRange, targetText]) => {
@@ -275,7 +341,7 @@ export default function RiskMonitor() {
                     <dt>{label}</dt>
                     {Number.isFinite(val) && <span className={`vital-badge ${badgeClass}`}>{badgeText}</span>}
                   </div>
-                  <dd>{fixed(val)}{Number.isFinite(val)
+                  <dd><CountUp value={val} />{Number.isFinite(val)
                     && <span>{SIGNALS[signal]?.[0] ?? 'min⁻¹/L'}</span>}</dd>
                   <div className="vital-meter" aria-hidden="true">
                     <div className="vital-meter-fill" style={{ width: `${fillPct}%` }} />

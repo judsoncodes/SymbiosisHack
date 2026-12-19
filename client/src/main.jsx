@@ -1,29 +1,35 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import TrendChart from './TrendChart';
+import LungsViz from './LungsViz';
 import { AlertBanner, useAlertEngine } from './alertSystem';
 import { LoginGate, OperatorProvider, useOperator } from './operatorStore';
+import Header from './Header';
 import { eventDetails, formatTime, illustrativeMotion, liveSeries, liveSnapshot, phases, scenarios } from './monitoring';
+import '@fontsource/ibm-plex-sans/400.css';
+import '@fontsource/ibm-plex-sans/500.css';
+import '@fontsource/ibm-plex-sans/600.css';
+import '@fontsource/ibm-plex-sans/700.css';
+import '@fontsource/ibm-plex-sans-condensed/600.css';
+import '@fontsource/ibm-plex-sans-condensed/700.css';
+import '@fontsource/ibm-plex-mono/400.css';
+import '@fontsource/ibm-plex-mono/500.css';
+import '@fontsource/ibm-plex-mono/600.css';
 import './styles.css';
 import './workspace.css';
+import './theme.css';
 
 const VentilationLab = lazy(() => import('./VentilationLab'));
 const RamicStudy = lazy(() => import('./RamicStudy'));
 const ModelBReplay = lazy(() => import('./ModelBReplay'));
 const RiskMonitor = lazy(() => import('./RiskMonitor'));
+const Dashboard = lazy(() => import('./Dashboard'));
 
-const navItems = [
-  ['home', 'Home', '/'],
-  ['risk', 'Model B replay', '/#risk'],
-  ['icu', 'ICU recordings', '/#icu'],
-  ['ventilation', 'Bench demo', '/#ventilation'],
-  ['monitor', 'Bedside monitor', '/#monitor'],
-];
 
 function currentView() {
   const hash = window.location.hash.slice(1);
   if (!hash) return 'home';
-  return ['monitor', 'ventilation', 'icu'].includes(hash) ? hash : 'risk';
+  return ['monitor', 'ventilation', 'icu', 'dashboard'].includes(hash) ? hash : 'risk';
 }
 
 const apiUrl = import.meta.env.VITE_API_URL?.trim().replace(/\/+$/, '') || '/api';
@@ -257,6 +263,20 @@ function Monitor() {
           engine={alertEngine}
         />
 
+        <LungsViz
+          level={monitorLevel}
+          rate={readings.rate}
+          badge={live ? 'Bench feed' : 'Simulated data'}
+          title="Lung status · 3D model"
+          subtitle="Lung motion follows the breathing rate; tissue tint follows the current alert level. Drag to rotate, scroll to zoom."
+          chips={[
+            { slot: 'insp', label: 'Breathing rate', value: readings.rate ?? '—', unit: '/min', tone: rateAlert ? 'crit' : '' },
+            { slot: 'exp', label: 'Pulse', value: readings.pulse ?? '—', unit: 'bpm', tone: pulseAlert ? 'crit' : '' },
+            { slot: 'lungL', label: 'SpO₂', value: readings.oxygen ?? '—', unit: '%', tone: oxygenAlert ? 'crit' : '' },
+            { slot: 'lungR', label: 'Sensors', value: `${usable}/2`, unit: 'live', tone: usable < 2 ? 'warn' : '' },
+          ]}
+        />
+
         <section className="phase-panel" aria-labelledby="phase-heading">
           <h2 id="phase-heading">Care phase</h2>
           <div className="phase-options">
@@ -385,8 +405,19 @@ function VyraWatermark() {
   );
 }
 
+function ViewSkeleton() {
+  return (
+    <main className="workspace skeleton-view" role="status" aria-label="Loading view">
+      <div className="sk sk-title" /><div className="sk sk-sub" />
+      <div className="sk-row">{[0, 1, 2, 3].map((i) => <div key={i} className="sk sk-card" />)}</div>
+      <div className="sk sk-panel" />
+      <div className="sk-row sk-row-2"><div className="sk sk-panel-sm" /><div className="sk sk-panel-sm" /></div>
+    </main>
+  );
+}
+
 function AppShell() {
-  const { session, activeRoom, signOut } = useOperator();
+  const { session } = useOperator();
   const [view, setView] = useState(currentView);
 
   useEffect(() => {
@@ -399,35 +430,13 @@ function AppShell() {
   }, []);
 
   return <div className="app-shell">
-    <header className="site-header">
-      <div className="site-header-inner">
-        <a className="brand" href="/" aria-label="VYRA home">
-          <img className="brand-logo" src="/vyra-logo.png" alt="VYRA" />
-          <strong>VYRA</strong>
-        </a>
-        <nav className="workspace-navigation" aria-label="Workspace">
-          {navItems.map(([id, label, href]) => (
-            <a key={id} href={href} aria-current={view === id ? 'page' : undefined}>{label}</a>
-          ))}
-        </nav>
-        {session && (
-          <div className="header-operator">
-            <div className="header-operator-info">
-              <strong>{session.operator.name}</strong>
-              <span>{activeRoom.id} · {session.operator.role}</span>
-            </div>
-            <button type="button" className="operator-switch-btn" onClick={signOut}>
-              Switch / Handover
-            </button>
-          </div>
-        )}
-      </div>
-    </header>
+    <Header view={view} />
     <div className="workspace-stage">
       <VyraWatermark />
-      <Suspense fallback={<main className="workspace view-loading" role="status">Loading view…</main>}>
+      <Suspense fallback={<ViewSkeleton />}>
         {view === 'home' && <RiskMonitor />}
         {view !== 'home' && !session && <LoginGate />}
+        {session && view === 'dashboard' && <Dashboard />}
         {session && view === 'risk' && <ModelBReplay />}
         {session && view === 'icu' && <RamicStudy />}
         {session && view === 'monitor' && <Monitor />}

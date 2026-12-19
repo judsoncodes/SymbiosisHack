@@ -72,7 +72,7 @@ export function OperatorProvider({ children }) {
     try {
       new Notification(title, {
         body,
-        icon: '/vyra-logo.png',
+        icon: '/vyra-mark.png',
         tag: 'vyra-ventilator-alert',
         renotify: true,
       });
@@ -125,7 +125,7 @@ export function LoginGate() {
     <div className="login-backdrop">
       <form className="login-card" onSubmit={handleSubmit}>
         <div className="login-brand">
-          <img src="/vyra-logo.png" alt="VYRA logo" className="login-logo" />
+          <img src="/vyra-mark.png" alt="VYRA logo" className="login-logo" />
           <div>
             <h1>VYRA</h1>
             <p>Ventilator Yield &amp; Risk Alert-System</p>

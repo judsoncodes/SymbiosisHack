@@ -71,7 +71,7 @@ export default function TrendChart({
       const bottom = height - 37;
       const x = (time) => left + (time - start) / (end - start) * (right - left);
 
-      context.font = '500 11px Montserrat, system-ui, sans-serif';
+      context.font = '500 11px "IBM Plex Sans", system-ui, sans-serif';
       context.textBaseline = 'middle';
 
       let min = 0;
