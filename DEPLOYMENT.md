@@ -7,6 +7,14 @@
 
 Validate changes on `staging`, then merge them into `main` for production.
 
+## Commit safeguard
+
+A pre-commit hook (`.githooks/pre-commit`) runs the frontend production build whenever files under `client/` change, and cancels the commit if the build fails, so a broken build never reaches Vercel. Enable it once per clone:
+
+```
+git config core.hooksPath .githooks
+```
+
 ## Vercel frontend
 
 - Framework preset: Vite

@@ -1,0 +1,18 @@
+#!/bin/sh
+# Blocks a commit when the frontend would not build on Vercel.
+# Enable once per clone:  git config core.hooksPath .githooks
+changed=$(git diff --cached --name-only --diff-filter=ACMR | grep -E '^client/(src/|public/|index\.html|package(-lock)?\.json|vite\.config\.js)' || true)
+[ -z "$changed" ] && exit 0
+
+echo "pre-commit: client files changed, running a production build..."
+out=$(mktemp -d)
+if ! (cd client && npx --no-install vite build --outDir "$out" --emptyOutDir >"$out/build.log" 2>&1); then
+  echo "-----------------------------------------------"
+  grep -v "^$" "$out/build.log" | tail -25
+  echo "-----------------------------------------------"
+  echo "pre-commit: build FAILED. Fix the error above, then commit again."
+  rm -rf "$out"
+  exit 1
+fi
+rm -rf "$out"
+echo "pre-commit: build OK"
