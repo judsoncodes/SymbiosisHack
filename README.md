@@ -6,7 +6,9 @@ A Vite + React frontend in `client/` and a Node + Express API in `server/`.
 
 Use the [demo setup guide](docs/milestone4_demo.md) for the required Node.js and Python versions, the local model and replay files, and Windows startup. After setup, run `.\scripts\start_demo.bat` and open <http://127.0.0.1:5173/>.
 
-**Model B replay** displays the **Double-trigger forecast (next 10 minutes)** on selected historical RAMIC-I v3.0 excerpts. The frozen LightGBM model uses features from the previous completed interval. React presents the response from FastAPI through Express, with the observed data status and non-causal feature contributions. The forecast covers one specific asynchrony pattern. Model A displays **No validated model**. See the [archived results](docs/milestone3_results.md).
+**Model B replay** displays the **Double-trigger forecast (next 10 minutes)** on selected historical RAMIC-I v3.0 excerpts. The frozen LightGBM model achieved **AUROC 0.808** (95% CI 0.771–0.834) on 30 scored held-out patients. Absolute SpO₂ is excluded from its inputs. The evaluation used ten-minute bins, so event-onset lead time was unavailable. React presents the response from FastAPI through Express, with the observed data status and non-causal feature contributions. See the [archived results](docs/milestone3_results.md#6-locked-test-set-results).
+
+**Model A (desaturation forecasting)** — retrospective validation in progress. The proposed feature set excludes absolute SpO₂ and uses SpO₂ slope and change. See the [feature definitions](docs/milestone2_data.md) and [cohort review](docs/milestone3_results.md#12-model-a-recommendation).
 
 **Home** displays VitalDB measurements. **ICU recordings** displays a separate RAMIC-I recording and its published algorithm-derived counts. **Bench demo** uses synthetic flow and pressure waveforms. **Bedside monitor** shows simulated observations and can display the optional bench telemetry feed.
 
@@ -16,9 +18,14 @@ The [RAMIC-I v3.0 release](https://doi.org/10.34810/DATA2509) by Santos Pulp?n e
 
 The earlier 30-minute RAMIC-I experiment and legacy VitalDB score remain in project research code. The optional bench firmware can use the legacy `GET /risk?compact=1` output for its demonstration LED and buzzer. That path is separate from Model B and is disabled by the jury-demo launcher. The Model B ESP32 endpoint validates observation packets. A physical sensor-to-model pipeline remains unverified.
 
+## Redesigned interface
+
+The landing page (`/`), **Replay** (`/#replay`), **Ward console** (`/#dashboard`) and **Model card** (`/#about`) use a shared design system in `client/src/design/` (tokens, components, dark and light themes) and `client/src/vx/` (pages). Run `npm run dev` in `client/` and open `/styleguide.html` to see every token and component state. The earlier dashboard remains at `/#dashboard-classic`, and the earlier home monitor at `/#live`. Add teammates to `client/src/vx/team.js`.
+
 ## Ventilation model and recordings
 
 - [The Python trainer](client/scripts/train_ventilation.py) fits gradient-boosted decision stumps to breath-rate change, tidal-volume change, and residual expiratory flow, then exports the browser's JSON model. It uses the Python standard library and calls Node.js for the waveform and feature code shared by the dashboard. The rule baseline uses the same features. The built-in training and holdout sets use separate runs from the same simulator.
+- On the synthetic holdout, gradient boosting detected all 12 scripted ventilation changes with a median delay of 14 seconds after the change and zero false alerts across six steady runs. Absolute SpO₂ is excluded from the model inputs. See the [saved bench results](client/src/generated/ventilation-model.json).
 - Use **Download synthetic waveform** for a ready-to-import sample. **Import waveform CSV** reads an ascending `t_ms` column and calibrated signed `flow_lpm`. Use positive flow for inspiration and negative flow for expiration. Optional columns are `pressure_cmh2o` and `spo2_pct`. Rebase timestamps to the start of the clip and leave unavailable values blank. Playback and breath export work on imported clips. Model scoring is available on the supplied synthetic scenarios.
 - For an actual recorded waveform, start with the [CCVW-ICU dataset](https://doi.org/10.57760/sciencedb.26222). Its [data descriptor](https://www.nature.com/articles/s41597-025-06364-z) lists the patient waveform workbooks. Export a short section of a waveform sheet, check the flow units and direction, convert timestamps to milliseconds, and rename the columns to the import format.
 

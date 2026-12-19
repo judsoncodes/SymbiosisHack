@@ -24,12 +24,16 @@ const RamicStudy = lazy(() => import('./RamicStudy'));
 const ModelBReplay = lazy(() => import('./ModelBReplay'));
 const RiskMonitor = lazy(() => import('./RiskMonitor'));
 const Dashboard = lazy(() => import('./Dashboard'));
+const Replay = lazy(() => import('./vx/Replay'));
+const ModelCard = lazy(() => import('./vx/ModelCard'));
+const Console = lazy(() => import('./vx/Console'));
+const Landing = lazy(() => import('./vx/Landing'));
 
 
 function currentView() {
   const hash = window.location.hash.slice(1);
   if (!hash) return 'home';
-  return ['monitor', 'ventilation', 'icu', 'dashboard'].includes(hash) ? hash : 'risk';
+  return ['monitor', 'ventilation', 'icu', 'dashboard', 'dashboard-classic', 'live', 'replay', 'about'].includes(hash) ? hash : 'risk';
 }
 
 const apiUrl = import.meta.env.VITE_API_URL?.trim().replace(/\/+$/, '') || '/api';
@@ -434,9 +438,13 @@ function AppShell() {
     <div className="workspace-stage">
       <VyraWatermark />
       <Suspense fallback={<ViewSkeleton />}>
-        {view === 'home' && <RiskMonitor />}
-        {view !== 'home' && !session && <LoginGate />}
-        {session && view === 'dashboard' && <Dashboard />}
+        {view === 'home' && <Landing />}
+        {view === 'live' && <RiskMonitor />}
+        {view === 'replay' && <Replay />}
+        {view === 'about' && <ModelCard />}
+        {!['home', 'live', 'replay', 'about'].includes(view) && !session && <LoginGate />}
+        {session && view === 'dashboard' && <Console />}
+        {session && view === 'dashboard-classic' && <Dashboard />}
         {session && view === 'risk' && <ModelBReplay />}
         {session && view === 'icu' && <RamicStudy />}
         {session && view === 'monitor' && <Monitor />}

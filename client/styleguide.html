@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>VYRA · Design system</title>
+<link rel="icon" type="image/png" href="/vyra-mark.png" />
+<script type="module" src="/src/design/styleguide.js"></script>
+<style>
+  *,*::before,*::after{box-sizing:border-box}
+  body{margin:0;background:var(--vy-bg);color:var(--vy-text);font:var(--vy-fs-base)/var(--vy-lh-body) var(--vy-font-ui);-webkit-font-smoothing:antialiased}
+  .wrap{width:min(1120px,calc(100% - 48px));margin:0 auto}
+  header.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--vy-bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--vy-line)}
+  header.top .wrap{display:flex;align-items:center;justify-content:space-between;height:56px}
+  .brand{font:600 var(--vy-fs-sm)/1 var(--vy-font-ui);letter-spacing:var(--vy-track-caps)}
+  .brand i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--vy-brand);margin-right:10px}
+  nav a{color:var(--vy-text-2);text-decoration:none;font-size:var(--vy-fs-sm);margin-right:var(--vy-s-5)}
+  nav a:hover{color:var(--vy-text)}
+  button.theme{background:none;color:var(--vy-text);border:1px solid var(--vy-line-strong);border-radius:var(--vy-r-pill);padding:6px 14px;font:500 var(--vy-fs-xs)/1 var(--vy-font-ui);letter-spacing:var(--vy-track-caps);text-transform:uppercase;cursor:pointer;transition:border-color var(--vy-dur-1)}
+  button.theme:hover{border-color:var(--vy-text-2)}
+  :focus-visible{outline:2px solid var(--vy-focus);outline-offset:3px}
+
+  .hero{padding:var(--vy-s-9) 0 var(--vy-s-8)}
+  .eyebrow{font:500 var(--vy-fs-xs)/1 var(--vy-font-mono);letter-spacing:var(--vy-track-caps);text-transform:uppercase;color:var(--vy-text-3)}
+  h1.display{font:650 var(--vy-fs-hero)/var(--vy-lh-tight) var(--vy-font-display);letter-spacing:-0.04em;margin:var(--vy-s-4) 0 var(--vy-s-5)}
+  h1.display em{font-style:normal;color:var(--vy-brand)}
+  .lede{max-width:56ch;color:var(--vy-text-2);font-size:var(--vy-fs-md);line-height:var(--vy-lh-snug)}
+
+  section{padding:var(--vy-s-8) 0;border-top:1px solid var(--vy-line)}
+  section>.wrap>h2{font:600 var(--vy-fs-2xl)/var(--vy-lh-snug) var(--vy-font-display);letter-spacing:-0.03em;margin:var(--vy-s-3) 0 var(--vy-s-6)}
+  .grid{display:grid;gap:var(--vy-s-4)}
+  .g-4{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+  .g-3{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+  .note{color:var(--vy-text-3);font-size:var(--vy-fs-sm);max-width:62ch;margin:0 0 var(--vy-s-5)}
+
+  .sw{border:1px solid var(--vy-line);border-radius:var(--vy-r-3);overflow:hidden;background:var(--vy-surface-1)}
+  .sw .chip{height:76px}
+  .sw .meta{padding:var(--vy-s-3) var(--vy-s-4);font:var(--vy-fs-xs)/1.5 var(--vy-font-mono);color:var(--vy-text-2)}
+  .sw .meta b{display:block;color:var(--vy-text);font-weight:500}
+
+  .type-row{display:grid;grid-template-columns:150px 1fr;gap:var(--vy-s-5);align-items:baseline;padding:var(--vy-s-4) 0;border-bottom:1px solid var(--vy-line)}
+  .type-row code{font:var(--vy-fs-xs)/1.4 var(--vy-font-mono);color:var(--vy-text-3)}
+  .mono-num{font:500 var(--vy-fs-3xl)/1 var(--vy-font-mono);letter-spacing:-0.04em;font-variant-numeric:tabular-nums}
+
+  .space{display:flex;align-items:center;gap:var(--vy-s-4);padding:6px 0;font:var(--vy-fs-xs) var(--vy-font-mono);color:var(--vy-text-2)}
+  .space i{display:block;height:12px;background:var(--vy-brand);opacity:.85}
+  .radii{display:flex;gap:var(--vy-s-4);flex-wrap:wrap}
+  .radii div{width:120px;height:80px;background:var(--vy-surface-2);border:1px solid var(--vy-line-strong);display:grid;place-items:center;font:var(--vy-fs-xs) var(--vy-font-mono);color:var(--vy-text-2)}
+  .elev{display:flex;gap:var(--vy-s-5);flex-wrap:wrap}
+  .elev div{width:200px;height:110px;border-radius:var(--vy-r-3);background:var(--vy-surface-2);border:1px solid var(--vy-line);display:grid;place-items:center;font:var(--vy-fs-xs) var(--vy-font-mono);color:var(--vy-text-2)}
+
+  .motion{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:var(--vy-s-4)}
+  .m-card{border:1px solid var(--vy-line);border-radius:var(--vy-r-3);padding:var(--vy-s-4);background:var(--vy-surface-1)}
+  .m-card .track{height:28px;position:relative;margin:var(--vy-s-3) 0;border-bottom:1px solid var(--vy-line)}
+  .m-card .dot{position:absolute;left:0;top:6px;width:14px;height:14px;border-radius:50%;background:var(--vy-brand);transition:left var(--d) var(--e)}
+  .m-card:hover .dot,.m-card:focus-within .dot{left:calc(100% - 14px)}
+  .m-card code{font:var(--vy-fs-xs) var(--vy-font-mono);color:var(--vy-text-3)}
+
+  .reveal{opacity:0;transform:translateY(14px);animation:rise var(--vy-dur-4) var(--vy-ease-out) forwards;animation-delay:calc(var(--i,0)*var(--vy-stagger))}
+  @keyframes rise{to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){.reveal{animation:none;opacity:1;transform:none}}
+  footer{padding:var(--vy-s-7) 0;color:var(--vy-text-3);font-size:var(--vy-fs-xs);border-top:1px solid var(--vy-line)}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="brand"><i></i>VYRA / DESIGN SYSTEM</div>
+  <nav aria-label="Sections"><a href="#color">Color</a><a href="#type">Type</a><a href="#space">Space</a><a href="#elev">Elevation</a><a href="#motion">Motion</a><a href="#components">Components</a></nav>
+  <button class="theme" id="theme" type="button" aria-pressed="false">Light theme</button>
+</div></header>
+
+<main>
+<div class="wrap hero">
+  <div class="eyebrow reveal" style="--i:0">01 · Foundations</div>
+  <h1 class="display reveal" style="--i:1">Quiet until it <em>matters</em>.</h1>
+  <p class="lede reveal" style="--i:2">Restrained surfaces, one signal colour, tabular numerals. Colour carries state only. Everything else is type, space and line.</p>
+</div>
+
+<section id="color"><div class="wrap">
+  <div class="eyebrow">Colour</div><h2>Surface, text, state</h2>
+  <p class="note">Dark is primary. Toggle the theme to check the light set. Text tokens meet WCAG AA on <code>--vy-bg</code> in both themes; <code>--vy-text-3</code> is for secondary labels only.</p>
+  <div class="grid g-4" id="swatches"></div>
+</div></section>
+
+<section id="type"><div class="wrap">
+  <div class="eyebrow">Typography</div><h2>Inter and JetBrains Mono</h2>
+  <p class="note">Inter at display weights for headlines and Inter for interface, tabular mono for every clinical number. Scale ratio 1.25 from 16px.</p>
+  <div class="type-row"><code>--vy-fs-hero</code><div style="font:650 var(--vy-fs-hero)/1 var(--vy-font-display);letter-spacing:-.04em">Early alert</div></div>
+  <div class="type-row"><code>--vy-fs-3xl · mono</code><div class="mono-num">94.2 <span style="font-size:var(--vy-fs-md);color:var(--vy-text-3)">% SpO₂</span></div></div>
+  <div class="type-row"><code>--vy-fs-2xl display</code><div style="font:600 var(--vy-fs-2xl)/1.2 var(--vy-font-display)">Why this patient was flagged</div></div>
+  <div class="type-row"><code>--vy-fs-xl display</code><div style="font:600 var(--vy-fs-xl)/1.25 var(--vy-font-display)">Bed 04 · rising peak pressure</div></div>
+  <div class="type-row"><code>--vy-fs-lg ui</code><div style="font:500 var(--vy-fs-lg)/1.3 var(--vy-font-ui)">Ward overview</div></div>
+  <div class="type-row"><code>--vy-fs-md ui</code><div style="font:400 var(--vy-fs-md)/1.4 var(--vy-font-ui);color:var(--vy-text-2)">Lede and supporting statements read at this size.</div></div>
+  <div class="type-row"><code>--vy-fs-base ui</code><div>Body copy. Plain clinical language, measured line length, generous leading for scanning under pressure.</div></div>
+  <div class="type-row"><code>--vy-fs-sm ui</code><div style="font-size:var(--vy-fs-sm);color:var(--vy-text-2)">Dense table text, captions, helper copy.</div></div>
+  <div class="type-row"><code>--vy-fs-xs mono caps</code><div class="eyebrow">Peak pressure · cmH₂O · 30 s window</div></div>
+</div></section>
+
+<section id="space"><div class="wrap">
+  <div class="eyebrow">Spacing &amp; radius</div><h2>A 4px grid, small radii</h2>
+  <div id="spacing"></div>
+  <p class="note" style="margin-top:var(--vy-s-6)">Radii stay small so the interface reads as instrument, not toy.</p>
+  <div class="radii">
+    <div style="border-radius:var(--vy-r-1)">r-1 · 2px</div>
+    <div style="border-radius:var(--vy-r-2)">r-2 · 4px</div>
+    <div style="border-radius:var(--vy-r-3)">r-3 · 8px</div>
+    <div style="border-radius:var(--vy-r-pill)">pill</div>
+  </div>
+</div></section>
+
+<section id="elev"><div class="wrap">
+  <div class="eyebrow">Elevation</div><h2>Line first, shadow second</h2>
+  <p class="note">In dark mode depth comes from stepped surfaces and hairlines; shadows only confirm it.</p>
+  <div class="elev">
+    <div style="background:var(--vy-surface-1)">surface-1</div>
+    <div style="box-shadow:var(--vy-shadow-1)">surface-2 · shadow-1</div>
+    <div style="background:var(--vy-surface-3);box-shadow:var(--vy-shadow-2)">surface-3 · shadow-2</div>
+    <div style="box-shadow:var(--vy-shadow-3);border-color:var(--vy-line-strong)">overlay · shadow-3</div>
+  </div>
+</div></section>
+
+<section id="motion"><div class="wrap">
+  <div class="eyebrow">Motion</div><h2>Purposeful, never decorative</h2>
+  <p class="note">Hover or focus a card to play it. All durations collapse to 0 under <code>prefers-reduced-motion</code>.</p>
+  <div class="motion" id="motions"></div>
+</div></section>
+<section id="components"><div class="wrap">
+  <div class="eyebrow">Components</div><h2>Every state, in place</h2>
+  <p class="note">Hover, focus, disabled, loading and error are shown statically using forced-state classes, and are live on the real controls too.</p>
+  <div id="components-root"></div>
+</div></section>
+</main>
+<footer><div class="wrap">VYRA design system v0.1 · research prototype, not for clinical use.</div></footer>
+</body>
+</html>

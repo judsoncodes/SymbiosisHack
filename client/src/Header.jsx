@@ -1,6 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ROOMS, useOperator } from './operatorStore';
 import { useWardStatus } from './wardStatus';
+import { useTheme } from './design/ui.jsx';
+
+const THEMED = ['home', 'replay', 'about', 'dashboard'];
 
 const I = (d) => (
   <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d}</svg>
@@ -14,16 +17,20 @@ const icons = {
   monitor: I(<><rect x="3" y="4" width="18" height="12" rx="2" /><path d="M7 10h2l1.5-3 2.5 6 1.5-3H17M9 20h6M12 16v4" /></>),
   bell: I(<><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z" /><path d="M10 21a2 2 0 0 0 4 0" /></>),
   chevron: <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>,
+  sun: I(<><circle cx="12" cy="12" r="4" /><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4" /></>),
+  moon: I(<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z" />),
   menu: I(<path d="M4 7h16M4 12h16M4 17h16" />),
   close: I(<path d="M6 6l12 12M18 6 6 18" />),
 };
 const navItems = [
   ['home', 'Home', '/', icons.home],
-  ['dashboard', 'Dashboard', '/#dashboard', icons.dashboard],
-  ['risk', 'Model B replay', '/#risk', icons.risk],
+  ['replay', 'Replay', '/#replay', icons.risk],
+  ['dashboard', 'Ward console', '/#dashboard', icons.dashboard],
+  ['risk', 'Model B', '/#risk', icons.risk],
   ['icu', 'ICU data', '/#icu', icons.icu],
   ['ventilation', 'Bench demo', '/#ventilation', icons.ventilation],
   ['monitor', 'Bedside monitor', '/#monitor', icons.monitor],
+  ['about', 'Model card', '/#about', icons.icu],
 ];
 const levelLabel = { green: 'Stable', amber: 'Watch', red: 'High risk' };
 
@@ -135,6 +142,7 @@ export default function Header({ view }) {
   const { session, activeRoom, signOut, switchRoom } = useOperator();
   const beds = useWardStatus();
   const now = useClock();
+  const [theme, toggleTheme] = useTheme('dark');
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const navRef = useRef(null);
@@ -198,6 +206,11 @@ export default function Header({ view }) {
           </nav>
 
           <div className="hdr-right">
+            {THEMED.includes(view) && (
+              <button type="button" className="hdr-theme" onClick={toggleTheme} aria-pressed={theme === 'light'} title="Switch colour theme">
+                {theme === 'dark' ? icons.sun : icons.moon}<span>{theme === 'dark' ? 'Light' : 'Dark'}</span>
+              </button>
+            )}
             {session && (
               <>
                 <BedSwitcher beds={beds} activeRoom={activeRoom} onPick={switchRoom} />

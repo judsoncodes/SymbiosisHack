@@ -1,0 +1,129 @@
+/* =====================================================================
+   VYRA design system · tokens
+   Namespaced --vy-*. Dark (ICU) is the default; light via [data-theme="light"].
+   Colour is reserved for state: one signature accent (signal) carries risk.
+   ===================================================================== */
+
+/* Palette: clinical navy (from theme.css) + the teal of the VYRA mark.
+   Brand teal = interactive/identity. Red/amber/green = patient state only. */
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --vy-bg:        #08121f;
+  --vy-surface-1: #0c1a2b;
+  --vy-surface-2: #112339;
+  --vy-surface-3: #172d48;
+  --vy-line:      #1f3550;
+  --vy-line-strong: #34506f;
+
+  --vy-text:   #e8f0f8;
+  --vy-text-2: #a9bbd0;
+  --vy-text-3: #8499b1;
+
+  /* Brand */
+  --vy-brand:      #2dd4bf;
+  --vy-brand-ink:  #03201d;
+  --vy-brand-soft: rgba(45, 212, 191, 0.12);
+
+  /* Critical state (kept for risk, errors) */
+  --vy-signal:      #ff6b5e;
+  --vy-signal-ink:  #240503;
+  --vy-signal-soft: rgba(255, 107, 94, 0.14);
+
+  --vy-focus: #6cb6ff;
+
+  --vy-stable:      #34d399;  --vy-stable-soft: rgba(52, 211, 153, 0.13);
+  --vy-watch:       #fbbf24;  --vy-watch-soft:  rgba(251, 191, 36, 0.13);
+  --vy-high:        var(--vy-signal); --vy-high-soft: var(--vy-signal-soft);
+
+  --vy-wave-pressure: #fbbf24;
+  --vy-wave-flow:     #6cb6ff;
+  --vy-wave-volume:   #2dd4bf;
+
+  --vy-shadow-1: 0 1px 0 rgba(255,255,255,.03) inset, 0 1px 2px rgba(0,0,0,.5);
+  --vy-shadow-2: 0 1px 0 rgba(255,255,255,.04) inset, 0 12px 32px -12px rgba(0,0,0,.7);
+  --vy-shadow-3: 0 24px 64px -16px rgba(0,0,0,.8);
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+
+  --vy-bg:        #f2f5f9;
+  --vy-surface-1: #f8fafc;
+  --vy-surface-2: #ffffff;
+  --vy-surface-3: #e7edf4;
+  --vy-line:      #dde3ec;
+  --vy-line-strong: #bcc7d5;
+
+  --vy-text:   #0f1b2d;
+  --vy-text-2: #36455a;
+  --vy-text-3: #566579;
+
+  --vy-brand:      #0b7a75;
+  --vy-brand-ink:  #ffffff;
+  --vy-brand-soft: rgba(11, 122, 117, 0.10);
+
+  --vy-signal:      #b91c1c;
+  --vy-signal-ink:  #ffffff;
+  --vy-signal-soft: rgba(185, 28, 28, 0.09);
+
+  --vy-focus: #1d5fb4;
+
+  --vy-stable: #15803d;  --vy-stable-soft: rgba(21, 128, 61, 0.10);
+  --vy-watch:  #a8590a;  --vy-watch-soft:  rgba(168, 89, 10, 0.10);
+  --vy-high:   var(--vy-signal); --vy-high-soft: var(--vy-signal-soft);
+
+  --vy-wave-pressure: #a8590a;
+  --vy-wave-flow:     #1d5fb4;
+  --vy-wave-volume:   #0b7a75;
+
+  --vy-shadow-1: 0 1px 2px rgba(15,27,45,.08);
+  --vy-shadow-2: 0 10px 28px -12px rgba(15,27,45,.18);
+  --vy-shadow-3: 0 24px 56px -16px rgba(15,27,45,.28);
+}
+
+/* ---------- Theme-independent tokens ---------- */
+:root {
+  /* Type families */
+  --vy-font-display: "Inter Variable", "Segoe UI Variable Display", system-ui, sans-serif;
+  --vy-font-ui:      "Inter Variable", "Segoe UI Variable Text", system-ui, sans-serif;
+  --vy-font-mono:    "JetBrains Mono Variable", ui-monospace, "Cascadia Mono", Consolas, monospace;
+
+  /* Modular type scale · ratio 1.25 from 16px */
+  --vy-fs-xs:   0.75rem;    /* 12 */
+  --vy-fs-sm:   0.875rem;   /* 14 */
+  --vy-fs-base: 1rem;       /* 16 */
+  --vy-fs-md:   1.25rem;    /* 20 */
+  --vy-fs-lg:   1.563rem;   /* 25 */
+  --vy-fs-xl:   1.953rem;   /* 31 */
+  --vy-fs-2xl:  2.441rem;   /* 39 */
+  --vy-fs-3xl:  3.052rem;   /* 49 */
+  --vy-fs-hero: clamp(3rem, 7vw, 5.5rem);
+
+  --vy-lh-tight: 1.05;
+  --vy-lh-snug:  1.25;
+  --vy-lh-body:  1.55;
+  --vy-track-caps: 0.12em;
+
+  /* Spacing · 4px base */
+  --vy-s-1: 4px;  --vy-s-2: 8px;   --vy-s-3: 12px; --vy-s-4: 16px;
+  --vy-s-5: 24px; --vy-s-6: 32px;  --vy-s-7: 48px; --vy-s-8: 64px;
+  --vy-s-9: 96px; --vy-s-10: 144px;
+
+  /* Radius: small and restrained, editorial not bubbly */
+  --vy-r-1: 2px;  --vy-r-2: 4px;  --vy-r-3: 8px;  --vy-r-pill: 999px;
+
+  /* Motion */
+  --vy-ease-out:    cubic-bezier(0.16, 1, 0.3, 1);
+  --vy-ease-inout:  cubic-bezier(0.65, 0, 0.35, 1);
+  --vy-dur-1: 120ms;   /* hover, press */
+  --vy-dur-2: 240ms;   /* state change */
+  --vy-dur-3: 480ms;   /* reveal, gauge */
+  --vy-dur-4: 900ms;   /* page / hero */
+  --vy-stagger: 60ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --vy-dur-1: 0ms; --vy-dur-2: 0ms; --vy-dur-3: 0ms; --vy-dur-4: 0ms; --vy-stagger: 0ms; }
+}

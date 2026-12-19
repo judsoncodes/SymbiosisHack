@@ -13,6 +13,7 @@ import numpy as np
 import pandas as pd
 import sklearn
 from lightgbm import LGBMClassifier
+from sklearn.impute import SimpleImputer
 from sklearn.isotonic import IsotonicRegression
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import average_precision_score, brier_score_loss
@@ -20,23 +21,27 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 from threadpoolctl import threadpool_limits
 
+from .features_history import HIST_FEATURES, add_history_features
 from .milestone3_censoring import eligible_rows, load_partition, patient_counts, split_manifest
 from .milestone3_metrics import evaluate_predictions, log_odds, point_metrics, threshold_at_budget
 from .pipeline_io import atomic_write, sha256_file, write_json, write_table
-from .ramic_labels import PREVIOUS_FIELDS
 
 
 CONFIG = {
     "seed": 731, "bootstrap_seed": 20261211, "bootstrap_repeats": 1000,
     "budget_false_alerts_per_scored_day": 8, "logistic_C": 1.0, "lightgbm_workers": 4,
-    "lightgbm_grid": {"num_leaves": [7, 15], "min_child_samples": [80, 300], "n_estimators": [120, 300]},
+    "lightgbm_grid": {
+        "num_leaves": [7, 15, 31], "min_child_samples": [80, 300],
+        "n_estimators": [200, 500], "reg_lambda": [1.0, 10.0],
+        "colsample_bytree": [0.7, 1.0], "subsample": [0.8], "subsample_freq": [1],
+    },
     "learning_rate": 0.04, "calibration_methods_in_tie_order": ["raw", "sigmoid", "isotonic"],
     "selection": {"hyperparameters": "maximum uncalibrated patient-grouped OOF average precision",
                   "calibration": "minimum leave-one-development-fold-out Brier score",
                   "threshold": "maximum OOF sensitivity at the prespecified false-alert budget"},
     "target": "Published DT > 0 in the upcoming eligible 600-second bin",
     "baseline": "Prior eligible completed interval's annotated DT count / annotated breaths",
-    "feature_order": list(PREVIOUS_FIELDS),
+    "feature_order": HIST_FEATURES,
     "feature_definitions": {
         "previous_10min_dt_count": "Published DT count in the previous completed bin",
         "previous_10min_dt_fraction": "Previous DT count divided by that bin's annotated breaths",
@@ -50,7 +55,7 @@ def fit_learner(name, x, y, config, params=None):
     if name == "recent_dt":
         return None
     if name == "logistic":
-        estimator = make_pipeline(StandardScaler(), LogisticRegression(
+        estimator = make_pipeline(SimpleImputer(strategy="median"), StandardScaler(), LogisticRegression(
             C=config["logistic_C"], random_state=config["seed"], solver="lbfgs", max_iter=1000))
     else:
         estimator = LGBMClassifier(**params, learning_rate=config["learning_rate"],
@@ -93,8 +98,30 @@ def tune_calibration(raw, y, validation, config):
     return method, results[method][1], {m: score for m, (score, _) in results.items()}
 
 
+def same(a, b, tol=1e-9):
+    if isinstance(a, dict):
+        return a.keys() == b.keys() and all(same(a[k], b[k], tol) for k in a)
+    if isinstance(a, (list, tuple)):
+        return len(a) == len(b) and all(same(x, y, tol) for x, y in zip(a, b))
+    if isinstance(a, float):
+        return abs(a - b) <= tol * max(1, abs(a))
+    return a == b
+
+
+def predict_new(history, model_dir, model="lightgbm"):
+    """Score new per-patient bin history with a frozen model directory."""
+    model_dir = Path(model_dir)
+    frozen = json.loads((model_dir / "frozen.json").read_text(encoding="utf-8"))
+    est = joblib.load(model_dir / "frozen_predictors.joblib")[model]
+    feats = add_history_features(history)
+    x = feats[frozen["config"]["feature_order"]].astype(float)
+    p = calibrated(est["method"], est["calibrator"], raw_score(model, est["predictor"], x))
+    return feats[["patient_id", "decision_time_utc"]].assign(risk=p, alert=p >= est["threshold"])
+
+
 def read_eligible(source, ids):
-    return eligible_rows(load_partition(source, "decisions", ids), load_partition(source, "features", ids))
+    return add_history_features(
+        eligible_rows(load_partition(source, "decisions", ids), load_partition(source, "features", ids)))
 
 
 def development(eligible, folds, config):
@@ -143,6 +170,7 @@ def development(eligible, folds, config):
 
 
 def score_frame(eligible, estimates, config):
+    eligible = add_history_features(eligible)
     x = eligible[config["feature_order"]].astype(float)
     scored = eligible[[*["patient_id", "decision_time_utc"], "target"]].copy()
     for name, estimator in estimates.items():
@@ -195,7 +223,7 @@ def main():
                 if not metrics_path.exists() or not scored_path.exists():
                     raise ValueError("Reproduction requires a completed frozen run and cached scores")
                 result, _ = development(read_eligible(source, dev), folds, frozen["config"])
-                if result != frozen["development"]:
+                if not same(result, frozen["development"]):
                     raise ValueError("Reproduced development decisions differ from the frozen record")
                 reproduced = eval_cached(output, frozen, pd.read_parquet(scored_path))
                 if reproduced != json.loads(metrics_path.read_text(encoding="utf-8")):

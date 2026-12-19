@@ -1,0 +1,163 @@
+/* =====================================================================
+   VYRA design system · components
+   Every interactive state has a real selector and a forced-state class
+   (.is-hover / .is-focus) so the style guide can show it statically.
+   ===================================================================== */
+
+.vy { font-family: var(--vy-font-ui); color: var(--vy-text); }
+.vy *, .vy *::before, .vy *::after { box-sizing: border-box; }
+.vy :focus-visible, .vy .is-focus { outline: 2px solid var(--vy-focus); outline-offset: 2px; }
+
+/* ---------- Button ---------- */
+.vy-btn {
+  --btn-bg: transparent; --btn-fg: var(--vy-text); --btn-line: var(--vy-line-strong);
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--vy-s-2);
+  height: 40px; padding: 0 var(--vy-s-5);
+  font: 500 var(--vy-fs-sm)/1 var(--vy-font-ui); letter-spacing: 0.01em; white-space: nowrap;
+  color: var(--btn-fg); background: var(--btn-bg); border: 1px solid var(--btn-line); border-radius: var(--vy-r-2);
+  cursor: pointer; text-decoration: none; position: relative;
+  transition: background var(--vy-dur-1) var(--vy-ease-out), border-color var(--vy-dur-1) var(--vy-ease-out),
+    color var(--vy-dur-1) var(--vy-ease-out), transform var(--vy-dur-1) var(--vy-ease-out);
+}
+.vy-btn:hover, .vy-btn.is-hover { --btn-line: var(--vy-text-2); background: var(--vy-surface-2); }
+.vy-btn:active { transform: translateY(1px); }
+.vy-btn-sm { height: 32px; padding: 0 var(--vy-s-4); font-size: var(--vy-fs-xs); }
+.vy-btn-lg { height: 52px; padding: 0 var(--vy-s-6); font-size: var(--vy-fs-base); }
+
+.vy-btn-primary { --btn-bg: var(--vy-brand); --btn-fg: var(--vy-brand-ink); --btn-line: var(--vy-brand); font-weight: 600; }
+.vy-btn-primary:hover, .vy-btn-primary.is-hover { filter: brightness(1.1); background: var(--vy-brand); }
+.vy-btn-signal { --btn-bg: var(--vy-signal); --btn-fg: var(--vy-signal-ink); --btn-line: var(--vy-signal); }
+.vy-btn-signal:hover, .vy-btn-signal.is-hover { filter: brightness(1.1); background: var(--vy-signal); }
+.vy-btn-ghost { --btn-line: transparent; }
+.vy-btn-ghost:hover, .vy-btn-ghost.is-hover { --btn-line: transparent; background: var(--vy-surface-2); }
+
+.vy-btn:disabled, .vy-btn[aria-disabled="true"] {
+  opacity: 0.42; cursor: not-allowed; pointer-events: none;
+}
+.vy-btn[aria-busy="true"] { color: transparent; pointer-events: none; }
+.vy-btn[aria-busy="true"]::after {
+  content: ""; position: absolute; width: 16px; height: 16px; border-radius: 50%;
+  border: 2px solid var(--btn-fg); border-right-color: transparent; animation: vy-spin 700ms linear infinite;
+}
+@keyframes vy-spin { to { transform: rotate(360deg); } }
+
+/* ---------- Field / Input ---------- */
+.vy-field { display: grid; gap: var(--vy-s-2); }
+.vy-label { font: 500 var(--vy-fs-xs)/1.2 var(--vy-font-mono); letter-spacing: var(--vy-track-caps); text-transform: uppercase; color: var(--vy-text-2); }
+.vy-input {
+  height: 44px; padding: 0 var(--vy-s-4); width: 100%;
+  font: 400 var(--vy-fs-base)/1 var(--vy-font-ui); color: var(--vy-text);
+  background: var(--vy-surface-1); border: 1px solid var(--vy-line-strong); border-radius: var(--vy-r-2);
+  transition: border-color var(--vy-dur-1) var(--vy-ease-out), background var(--vy-dur-1) var(--vy-ease-out);
+}
+.vy-input::placeholder { color: var(--vy-text-3); }
+.vy-input:hover, .vy-input.is-hover { border-color: var(--vy-text-3); }
+.vy-input:focus, .vy-input.is-focus { outline: none; border-color: var(--vy-focus); box-shadow: 0 0 0 3px color-mix(in srgb, var(--vy-focus) 28%, transparent); }
+.vy-input:disabled { opacity: 0.45; cursor: not-allowed; background: var(--vy-surface-3); }
+.vy-input[aria-invalid="true"] { border-color: var(--vy-signal); }
+.vy-hint { font-size: var(--vy-fs-xs); color: var(--vy-text-3); }
+.vy-hint-error { color: var(--vy-signal); }
+
+/* ---------- Tabs ---------- */
+.vy-tabs { display: flex; gap: var(--vy-s-5); border-bottom: 1px solid var(--vy-line); }
+.vy-tab {
+  position: relative; padding: var(--vy-s-3) 0; background: none; border: 0; cursor: pointer;
+  font: 500 var(--vy-fs-sm)/1 var(--vy-font-ui); color: var(--vy-text-2);
+  transition: color var(--vy-dur-1) var(--vy-ease-out);
+}
+.vy-tab::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--vy-text);
+  transform: scaleX(0); transform-origin: left; transition: transform var(--vy-dur-2) var(--vy-ease-out);
+}
+.vy-tab:hover, .vy-tab.is-hover { color: var(--vy-text); }
+.vy-tab[aria-selected="true"] { color: var(--vy-text); }
+.vy-tab[aria-selected="true"]::after { transform: scaleX(1); }
+.vy-tab:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* ---------- Badge ---------- */
+.vy-badge {
+  display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 var(--vy-s-2);
+  font: 500 var(--vy-fs-xs)/1 var(--vy-font-mono); letter-spacing: 0.04em; text-transform: uppercase;
+  color: var(--vy-text-2); border: 1px solid var(--vy-line-strong); border-radius: var(--vy-r-1);
+}
+.vy-badge-info { color: var(--vy-focus); border-color: color-mix(in srgb, var(--vy-focus) 45%, transparent); }
+.vy-badge-solid { background: var(--vy-surface-3); color: var(--vy-text); border-color: transparent; }
+
+/* ---------- Risk chip: shape + label + colour, never colour alone ---------- */
+.vy-risk {
+  display: inline-flex; align-items: center; gap: var(--vy-s-2); height: 28px; padding: 0 var(--vy-s-3) 0 var(--vy-s-2);
+  font: 600 var(--vy-fs-xs)/1 var(--vy-font-ui); letter-spacing: 0.06em; text-transform: uppercase;
+  border-radius: var(--vy-r-pill); border: 1px solid transparent;
+}
+.vy-risk svg { width: 12px; height: 12px; fill: currentColor; flex: none; }
+.vy-risk-green { color: var(--vy-stable); background: var(--vy-stable-soft); border-color: color-mix(in srgb, var(--vy-stable) 35%, transparent); }
+.vy-risk-amber { color: var(--vy-watch);  background: var(--vy-watch-soft);  border-color: color-mix(in srgb, var(--vy-watch) 40%, transparent); }
+.vy-risk-red   { color: var(--vy-high);   background: var(--vy-high-soft);   border-color: color-mix(in srgb, var(--vy-high) 50%, transparent); }
+.vy-risk-red svg { animation: vy-pulse 1.6s var(--vy-ease-inout) infinite; }
+@keyframes vy-pulse { 50% { opacity: 0.35; } }
+
+/* ---------- Tooltip ---------- */
+.vy-tip { position: relative; display: inline-flex; }
+.vy-tip-body {
+  position: absolute; left: 50%; bottom: calc(100% + 8px); transform: translate(-50%, 4px); z-index: 30;
+  width: max-content; max-width: 260px; padding: var(--vy-s-2) var(--vy-s-3);
+  font: 400 var(--vy-fs-xs)/1.45 var(--vy-font-ui); color: var(--vy-text); text-align: left;
+  background: var(--vy-surface-3); border: 1px solid var(--vy-line-strong); border-radius: var(--vy-r-2); box-shadow: var(--vy-shadow-2);
+  opacity: 0; pointer-events: none; transition: opacity var(--vy-dur-1) var(--vy-ease-out), transform var(--vy-dur-1) var(--vy-ease-out);
+}
+.vy-tip:hover .vy-tip-body, .vy-tip:focus-within .vy-tip-body, .vy-tip.is-open .vy-tip-body { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---------- Modal ---------- */
+.vy-modal {
+  width: min(520px, calc(100% - 32px)); padding: 0; color: var(--vy-text);
+  background: var(--vy-surface-2); border: 1px solid var(--vy-line-strong); border-radius: var(--vy-r-3); box-shadow: var(--vy-shadow-3);
+}
+.vy-modal::backdrop { background: rgba(3, 6, 9, 0.66); backdrop-filter: blur(3px); }
+.vy-modal[open] { animation: vy-modal-in var(--vy-dur-2) var(--vy-ease-out); }
+@keyframes vy-modal-in { from { opacity: 0; transform: translateY(10px) scale(0.985); } }
+.vy-modal-head { padding: var(--vy-s-5) var(--vy-s-5) var(--vy-s-2); }
+.vy-modal-head h2 { margin: 0; font: 400 var(--vy-fs-lg)/1.2 var(--vy-font-display); letter-spacing: -0.01em; }
+.vy-modal-body { padding: 0 var(--vy-s-5) var(--vy-s-5); color: var(--vy-text-2); font-size: var(--vy-fs-sm); line-height: var(--vy-lh-body); }
+.vy-modal-foot { display: flex; justify-content: flex-end; gap: var(--vy-s-3); padding: var(--vy-s-4) var(--vy-s-5); border-top: 1px solid var(--vy-line); }
+
+/* ---------- Toast ---------- */
+.vy-toasts { position: fixed; right: var(--vy-s-5); bottom: var(--vy-s-5); z-index: 100; display: grid; gap: var(--vy-s-3); width: min(380px, calc(100% - 32px)); }
+.vy-toast {
+  display: grid; grid-template-columns: auto 1fr auto; gap: var(--vy-s-3); align-items: start; padding: var(--vy-s-4);
+  background: var(--vy-surface-3); border: 1px solid var(--vy-line-strong); border-left-width: 3px; border-radius: var(--vy-r-2); box-shadow: var(--vy-shadow-2);
+  animation: vy-toast-in var(--vy-dur-3) var(--vy-ease-out);
+}
+@keyframes vy-toast-in { from { opacity: 0; transform: translateX(24px); } }
+.vy-toast-info    { border-left-color: var(--vy-focus); }
+.vy-toast-success { border-left-color: var(--vy-stable); }
+.vy-toast-warning { border-left-color: var(--vy-watch); }
+.vy-toast-error   { border-left-color: var(--vy-signal); }
+.vy-toast strong { display: block; font: 600 var(--vy-fs-sm)/1.3 var(--vy-font-ui); }
+.vy-toast p { margin: 2px 0 0; font-size: var(--vy-fs-xs); color: var(--vy-text-2); line-height: 1.45; }
+.vy-toast-x { background: none; border: 0; color: var(--vy-text-3); cursor: pointer; font-size: 18px; line-height: 1; padding: 0 2px; }
+.vy-toast-x:hover { color: var(--vy-text); }
+
+/* ---------- Skeleton ---------- */
+.vy-skel {
+  display: block; height: 14px; border-radius: var(--vy-r-1);
+  background: linear-gradient(90deg, var(--vy-surface-2) 0%, var(--vy-surface-3) 50%, var(--vy-surface-2) 100%);
+  background-size: 200% 100%; animation: vy-shimmer 1.6s linear infinite;
+}
+@keyframes vy-shimmer { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .vy-skel { animation: none; } .vy-risk-red svg { animation: none; } }
+
+/* ---------- Empty / error ---------- */
+.vy-state {
+  display: grid; justify-items: start; gap: var(--vy-s-3); padding: var(--vy-s-7) var(--vy-s-6);
+  border: 1px dashed var(--vy-line-strong); border-radius: var(--vy-r-3); background: var(--vy-surface-1);
+}
+.vy-state svg { width: 36px; height: 36px; stroke: var(--vy-text-3); fill: none; stroke-width: 1.4; }
+.vy-state-error { border-style: solid; border-color: color-mix(in srgb, var(--vy-signal) 45%, transparent); }
+.vy-state-error svg { stroke: var(--vy-signal); }
+.vy-state h3 { margin: 0; font: 400 var(--vy-fs-lg)/1.2 var(--vy-font-display); }
+.vy-state p { margin: 0; max-width: 52ch; color: var(--vy-text-2); font-size: var(--vy-fs-sm); line-height: var(--vy-lh-body); }
+
+/* ---------- Surfaces ---------- */
+.vy-card { background: var(--vy-surface-1); border: 1px solid var(--vy-line); border-radius: var(--vy-r-3); }
+.vy-eyebrow { font: 500 var(--vy-fs-xs)/1 var(--vy-font-mono); letter-spacing: var(--vy-track-caps); text-transform: uppercase; color: var(--vy-text-3); }
+.vy-num { font-family: var(--vy-font-mono); font-variant-numeric: tabular-nums; letter-spacing: -0.03em; }
